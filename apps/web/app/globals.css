@@ -85,18 +85,10 @@ a:hover {
   color: var(--text);
 }
 
-.brand-mark {
+.logo {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, var(--accent), #0b6b63);
-  color: #fff;
-  font-weight: 800;
-  font-size: 16px;
-  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+  gap: 10px;
 }
 
 .brand-name {
