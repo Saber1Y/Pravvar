@@ -55,14 +55,23 @@ After the card is saved, the Prava page asks to create a payment passkey
 
 **This rules out Brave as the cause.** The browser is not the blocker.
 
-**The unusual part:** the browser never shows ANY prompt — not the Touch ID
-dialog, not a "security key / phone" picker. Zero prompt means the failure is
-happening before the WebAuthn call reaches native UI. Since Chrome fails the
-same way, this now points at the machine itself: **no usable platform
-authenticator and no fallback picker offered** (iCloud Keychain passkeys not
-enabled / no Touch ID enrollment on this Mac), which makes the WebAuthn
-`create()` call fail with a generic "Authentication Failed" instead of
-presenting authenticator options.
+## Key finding: the machine CAN create passkeys
+
+https://www.passkeys.io **succeeded** on this Mac (in Chrome), enrolled via
+**iCloud Keychain** ("You have successfully created a demo account",
+passkey stored under iCloud Keychain). So:
+
+- The machine has a **working platform authenticator** (iCloud Keychain).
+- WebAuthn passkey creation works in the browser on this machine.
+- **The failure is therefore specific to the Prava/Visa sandbox FIDO flow**,
+  not the machine, browser, or missing Touch ID.
+
+The "no usable authenticator" hypothesis is disproven. The realistic causes
+left are: (a) the Prava/Visa page requests WebAuthn options that the local
+authenticator does not satisfy (e.g. a required authenticator attachment,
+algorithm, or attestation that iCloud Keychain does not provide), or (b) the
+Visa-specific FIDO layer (`FIDO_START_FAILED: "Visa session initialization
+timeout"`) is failing on the sandbox side before/beside the browser ceremony.
 
 ## Session errors captured in the Prava sandbox
 
@@ -86,23 +95,24 @@ Visa's test network rather than purely a machine/authenticator problem.
 
 ## How to unblock — ordered, cheapest first
 
-1. **Verify the machine can create ANY passkey**: open https://www.passkeys.io
-   in Chrome and Register. If that fails too, it is 100% a machine-level
-   authenticator problem, not Prava.
-2. **Enable iCloud Keychain passkeys on the Mac** — System Settings →
-   Apple Account → iCloud → Passwords & Keychain → "Sync this Mac", and
-   System Settings → Passwords → enable passkeys. This gives Chrome/Safari a
-   working platform authenticator and is the most likely fix on this machine.
-3. **Use a physical security key** (YubiKey / FIDO2) — the docs explicitly
-   support security keys, which need no platform authenticator at all.
-4. **Try a phone-based cross-device passkey** (QR via Bluetooth) — but note no
-   picker appeared so far, so this may not be reachable until step 2 works.
-5. **If the machine still cannot create a passkey at passkeys.io after
-   enabling Keychain**: report to Prava with all three session IDs
-   (`ses_01KYYPA7J5PE7NRY95FN98BMYR`, `ses_01KYYJ9YQM8DKTCZ1BVGW3515D`,
-   `ses_01KYYJG0QHTKPW9KA61MQK91PE`) and the exact
-   `FIDO_START_FAILED: "Visa session initialization timeout"` text — a
-   traceable report they can look up, rather than "passkey doesn't work".
+1. **Retry the Prava mandate once now** (fresh session). The machine's
+   authenticator is confirmed working, so an earlier transient Visa-session
+   failure could clear. Try Chrome, and if it still fails, one attempt each in
+   **Safari and Firefox** (both in Prava's supported list) before concluding.
+2. **If it still fails, report to Prava** — this is now a strong, traceable
+   report: passkey creation works on this machine (passkeys.io via iCloud
+   Keychain), but their Visa FIDO flow fails with
+   `FIDO_START_FAILED: "Visa session initialization timeout"` and
+   "Authentication Failed" across Chrome/Safari/Brave. Include all three
+   session IDs (`ses_01KYYPA7J5PE7NRY95FN98BMYR`,
+   `ses_01KYYJ9YQM8DKTCZ1BVGW3515D`, `ses_01KYYJG0QHTKPW9KA61MQK91PE`) and ask
+   specifically about the Visa-side FIDO/EMVCo sandbox setup.
+3. **Try a physical security key** (YubiKey / FIDO2) — supported by the docs;
+   it changes the authenticator class entirely and bypasses whatever the local
+   platform authenticator path is hitting.
+4. **Try a phone-based cross-device passkey** (QR via Bluetooth) if a picker
+   ever appears — not yet observed, so this is only reachable after one of the
+   above opens the ceremony.
 
 ## Why this is a demo blocker
 
