@@ -119,8 +119,8 @@ describe("PravaClient.createSession", () => {
     assert.equal(call.method, "POST");
     assert.equal(call.url, "https://sandbox.api.prava.space/v1/sessions");
     assert.equal(call.headers.authorization, "Bearer sk_test_x");
-    assert.equal((call.body as { totalAmount: string }).totalAmount, "379.00");
-    assert.equal((call.body as { mandateSetup: { merchantScope: string } }).mandateSetup.merchantScope, "listed");
+    assert.equal((call.body as { total_amount: string }).total_amount, "379.00");
+    assert.equal((call.body as { mandate_setup: { merchant_scope: string } }).mandate_setup.merchant_scope, "listed");
   });
 });
 
@@ -197,7 +197,7 @@ describe("PravaClient.payForIntent", () => {
     assert.equal((chargeCall.body as { amount: string }).amount, "379.00");
     assert.equal((chargeCall.body as { reference: string }).reference, intent().taskHash.toLowerCase());
     assert.equal(
-      (chargeCall.body as { purchaseContext: { productDetails: { unitPrice: string }[] }[] }).purchaseContext[0]?.productDetails[0]?.unitPrice,
+      (chargeCall.body as { purchase_context: { product_details: { unit_price: string }[] }[] }).purchase_context[0]?.product_details[0]?.unit_price,
       "379.00",
     );
   });

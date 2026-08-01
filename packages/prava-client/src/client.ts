@@ -11,10 +11,16 @@ import type {
   MerchantDetails,
   PravaClientConfig,
   PravaPaymentResult,
+  ProductLine,
+  PurchaseContextEntry,
   ReportChargeRequest,
   ReportChargeResponse,
   SessionPaymentResult,
+  WireChargeMandateRequest,
+  WireCreateSessionRequest,
   WireCreateSessionResponse,
+  WirePurchaseContextEntry,
+  WireReportChargeRequest,
   WireSessionPaymentResult,
 } from "./types";
 
@@ -105,7 +111,7 @@ export class PravaClient {
 
   /** Create a payment session — standard checkout, or mandate setup when `mandateSetup` is set. */
   async createSession(req: CreateSessionRequest): Promise<CreateSessionResponse> {
-    const wire = await this.request<WireCreateSessionResponse>("POST", "/v1/sessions", req);
+    const wire = await this.request<WireCreateSessionResponse>("POST", "/v1/sessions", toWireCreateSessionRequest(req));
     return toCreateSessionResponse(wire);
   }
 
@@ -143,7 +149,7 @@ export class PravaClient {
 
   /** Mint single-use card credentials against an active mandate — no passkey. */
   async chargeMandate(mandateId: string, req: ChargeMandateRequest): Promise<ChargeMandateResponse> {
-    return this.request<ChargeMandateResponse>("POST", `/v1/mandates/${encodeURIComponent(mandateId)}/charge`, req);
+    return this.request<ChargeMandateResponse>("POST", `/v1/mandates/${encodeURIComponent(mandateId)}/charge`, toWireChargeMandateRequest(req));
   }
 
   /** Settle a charge outcome (APPROVED / DECLINED) with the card network. */
@@ -155,7 +161,7 @@ export class PravaClient {
     return this.request<ReportChargeResponse>(
       "POST",
       `/v1/mandates/${encodeURIComponent(mandateId)}/charges/${encodeURIComponent(transactionId)}/report`,
-      req,
+      toWireReportChargeRequest(req),
     );
   }
 
@@ -314,5 +320,67 @@ function toSessionPaymentResult(w: WireSessionPaymentResult): SessionPaymentResu
       })),
       ...(t.error ? { error: t.error } : {}),
     })),
+  };
+}
+
+function toWirePurchaseContext(entries: readonly PurchaseContextEntry[]): readonly WirePurchaseContextEntry[] {
+  return entries.map((entry) => ({
+    merchant_details: {
+      name: entry.merchantDetails.name,
+      url: entry.merchantDetails.url,
+      country_code_iso2: entry.merchantDetails.countryCodeIso2,
+      ...(entry.merchantDetails.categoryCode !== undefined ? { category_code: entry.merchantDetails.categoryCode } : {}),
+      ...(entry.merchantDetails.category !== undefined ? { category: entry.merchantDetails.category } : {}),
+    },
+    product_details: entry.productDetails.map((p: ProductLine) => ({
+      description: p.description,
+      unit_price: p.unitPrice,
+      ...(p.productId !== undefined ? { product_id: p.productId } : {}),
+      ...(p.quantity !== undefined ? { quantity: p.quantity } : {}),
+    })),
+  }));
+}
+
+function toWireCreateSessionRequest(req: CreateSessionRequest): WireCreateSessionRequest {
+  return {
+    user_id: req.userId,
+    user_email: req.userEmail,
+    total_amount: req.totalAmount,
+    currency: req.currency,
+    purchase_context: toWirePurchaseContext(req.purchaseContext),
+    ...(req.integrationType !== undefined ? { integration_type: req.integrationType } : {}),
+    ...(req.callbackUrl !== undefined ? { callback_url: req.callbackUrl } : {}),
+    ...(req.externalOrderRef !== undefined ? { external_order_ref: req.externalOrderRef } : {}),
+    ...(req.description !== undefined ? { description: req.description } : {}),
+    ...(req.mandateSetup !== undefined
+      ? {
+          mandate_setup: {
+            ...(req.mandateSetup.recurringFrequency !== undefined
+              ? { recurring_frequency: req.mandateSetup.recurringFrequency }
+              : {}),
+            ...(req.mandateSetup.merchantScope !== undefined ? { merchant_scope: req.mandateSetup.merchantScope } : {}),
+            ...(req.mandateSetup.validUntil !== undefined ? { valid_until: req.mandateSetup.validUntil } : {}),
+            ...(req.mandateSetup.maxCharges !== undefined ? { max_charges: req.mandateSetup.maxCharges } : {}),
+          },
+        }
+      : {}),
+  };
+}
+
+function toWireChargeMandateRequest(req: ChargeMandateRequest): WireChargeMandateRequest {
+  return {
+    amount: req.amount,
+    ...(req.reference !== undefined ? { reference: req.reference } : {}),
+    ...(req.purchaseContext !== undefined ? { purchase_context: toWirePurchaseContext(req.purchaseContext) } : {}),
+  };
+}
+
+function toWireReportChargeRequest(req: ReportChargeRequest): WireReportChargeRequest {
+  return {
+    txn_status: req.txnStatus,
+    txn_type: req.txnType,
+    ...(req.authorizationCode !== undefined ? { authorization_code: req.authorizationCode } : {}),
+    ...(req.responseCode !== undefined ? { response_code: req.responseCode } : {}),
+    ...(req.amountPaid !== undefined ? { amount_paid: req.amountPaid } : {}),
   };
 }

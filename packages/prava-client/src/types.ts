@@ -75,6 +75,65 @@ export interface WireCreateSessionResponse {
   readonly authorizeOnly?: boolean;
 }
 
+// ── wire (snake_case) request shapes ─────────────────────────────────────────
+// Prava's API validates snake_case request bodies (confirmed live: camelCase
+// fields fail with VAL_2001). The public client API stays camelCase and
+// serializes to these shapes at the boundary.
+
+export interface WireMerchantDetails {
+  readonly name: string;
+  readonly url: string;
+  readonly country_code_iso2: string;
+  readonly category_code?: string;
+  readonly category?: string;
+}
+
+export interface WireProductLine {
+  readonly description: string;
+  readonly unit_price: string;
+  readonly product_id?: string;
+  readonly quantity?: number;
+}
+
+export interface WirePurchaseContextEntry {
+  readonly merchant_details: WireMerchantDetails;
+  readonly product_details: readonly WireProductLine[];
+}
+
+export interface WireMandateSetup {
+  readonly recurring_frequency?: "one_time" | "weekly" | "monthly" | "yearly";
+  readonly merchant_scope?: "listed" | "any";
+  readonly valid_until?: string;
+  readonly max_charges?: number;
+}
+
+export interface WireCreateSessionRequest {
+  readonly user_id: string;
+  readonly user_email: string;
+  readonly total_amount: string;
+  readonly currency: string;
+  readonly purchase_context: readonly WirePurchaseContextEntry[];
+  readonly integration_type?: "full_checkout" | "embedding";
+  readonly callback_url?: string;
+  readonly external_order_ref?: string;
+  readonly description?: string;
+  readonly mandate_setup?: WireMandateSetup;
+}
+
+export interface WireChargeMandateRequest {
+  readonly amount: string;
+  readonly reference?: string;
+  readonly purchase_context?: readonly WirePurchaseContextEntry[];
+}
+
+export interface WireReportChargeRequest {
+  readonly txn_status: "APPROVED" | "DECLINED";
+  readonly txn_type: "PURCHASE";
+  readonly authorization_code?: string;
+  readonly response_code?: string;
+  readonly amount_paid?: string;
+}
+
 export interface CardCredentials {
   readonly token: string;
   readonly dynamicCvv: string;
