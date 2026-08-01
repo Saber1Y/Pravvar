@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "@/components/Logo";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: IconDashboard },
@@ -36,10 +37,7 @@ export function Sidebar(): React.ReactElement {
       <aside className={`sidebar${open ? " open" : ""}`}>
         <div className="sidebar-brand">
           <Link href="/" onClick={close}>
-            <span className="brand-mark">P</span>
-            <span className="brand-name">
-              Prav<span>var</span>
-            </span>
+            <Logo />
           </Link>
           <button type="button" className="sidebar-close" onClick={close} aria-label="Close navigation">
             ×
