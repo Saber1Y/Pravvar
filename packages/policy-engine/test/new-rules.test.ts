@@ -3,46 +3,29 @@ import assert from "node:assert/strict";
 import { evaluateIntent } from "../src/index";
 import { activePolicy, emptyLedger, now, validIntent } from "./helpers";
 
-describe("replay.contextBinding", () => {
-  test("PASSes with NO_CHALLENGE when no inject and requireChallenge false", () => {
+describe("replay.nonce", () => {
+  test("PASSes with a fresh nonce", () => {
     const d = evaluateIntent(validIntent(), activePolicy(), emptyLedger(), { now });
-    const entry = d.rules.find((r) => r.rule === "replay.contextBinding");
+    const entry = d.rules.find((r) => r.rule === "replay.nonce");
     assert.equal(entry?.result, "PASS");
-    assert.equal(entry?.note, "NO_CHALLENGE");
+    assert.equal(entry?.observed, "1");
+    assert.equal(d.decision, "APPROVED");
   });
 
-  test("BLOCKS when requireChallenge and no inject", () => {
-    const base = activePolicy();
-    const policy = { ...base, rules: { ...base.rules, requireChallenge: true } };
-    const d = evaluateIntent(validIntent(), policy, emptyLedger(), { now });
+  test("BLOCKS when the nonce was already consumed", () => {
+    const state = emptyLedger({ usedNonces: ["1"] });
+    const d = evaluateIntent(validIntent(), activePolicy(), state, { now });
     assert.equal(d.decision, "BLOCKED_REPLAY");
   });
 
-  test("BLOCKS on nonce mismatch", () => {
-    const state = {
-      ...emptyLedger(),
-      challengeBinding: {
-        expected: {
-          recipient: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
-          token: "0x779Ded0c9e1022225f8E0630b35a9b54bE713736",
-          amount: "1000000",
-          resourceUrl: "https://api.example.com/v1/data",
-          endpoint: "https://api.example.com/v1/data",
-          method: "GET",
-          nonce: "n1",
-        },
-        presented: {
-          recipient: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
-          token: "0x779Ded0c9e1022225f8E0630b35a9b54bE713736",
-          amount: "1000000",
-          resourceUrl: "https://api.example.com/v1/data",
-          endpoint: "https://api.example.com/v1/data",
-          method: "GET",
-          nonce: "n2",
-        },
-      },
-    };
-    const d = evaluateIntent(validIntent(), activePolicy(), state, { now });
+  test("BLOCKS on replay with a different intent sharing the same nonce", () => {
+    const state = emptyLedger({ usedNonces: ["1"] });
+    const d = evaluateIntent(
+      validIntent({ taskHash: `0x${"ab".repeat(32)}`, proposalId: "proposal_other" }),
+      activePolicy(),
+      state,
+      { now },
+    );
     assert.equal(d.decision, "BLOCKED_REPLAY");
   });
 });
@@ -64,17 +47,16 @@ describe("vendor.lcbFloor", () => {
         vendors: { minScoreLCB: 0.5, onBelowFloor: "BLOCK" as const, onScoreUnavailable: "BLOCK" as const },
       },
     };
-    const state = {
-      ...emptyLedger(),
+    const state = emptyLedger({
       vendorScore: {
-        vendorId: "0xabc",
+        vendorId: "bhphotovideo.com",
         lcb: 0.2,
         score: 0.4,
         sigma: 0.1,
         computedAtMs: now(),
         available: true,
       },
-    };
+    });
     const d = evaluateIntent(validIntent(), policy, state, { now });
     assert.equal(d.decision, "BLOCKED_VENDOR_RISK");
   });
@@ -85,17 +67,16 @@ describe("vendor.lcbFloor", () => {
       ...base,
       rules: { ...base.rules, vendors: { minScoreLCB: 0.3, onBelowFloor: "BLOCK" as const } },
     };
-    const state = {
-      ...emptyLedger(),
+    const state = emptyLedger({
       vendorScore: {
-        vendorId: "0xabc",
+        vendorId: "bhphotovideo.com",
         lcb: 0.55,
         score: 0.7,
         sigma: 0.05,
         computedAtMs: now(),
         available: true,
       },
-    };
+    });
     const d = evaluateIntent(validIntent(), policy, state, { now });
     assert.equal(d.decision, "APPROVED");
   });

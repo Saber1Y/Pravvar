@@ -4,24 +4,24 @@ import { IMPLEMENTED_RULES, STUBBED_RULES, evaluateIntent } from "../src/index";
 import { activePolicy, emptyLedger, now, validIntent } from "./helpers";
 
 /**
- * Manifest: every §7.1 RULE_EVAL rule is real. STUBBED_RULES is empty. A live APPROVED
- * trace has no `implemented:false` entries.
+ * Manifest: every rule is real. STUBBED_RULES is empty. A live APPROVED trace has no
+ * `implemented:false` entries.
  */
 
 describe("rule manifest", () => {
   test("policy.active + all thirteen RULE_EVAL rules are implemented, in §7.1 order", () => {
     assert.deepEqual([...IMPLEMENTED_RULES], [
       "policy.active",
-      "duplicate.taskHash_endpoint_paramsHash",
-      "cooldown.sameService",
-      "replay.contextBinding",
-      "recipient.allowDeny",
-      "agent.workerAllowDeny",
+      "duplicate.taskHash_merchant_product",
+      "cooldown.sameMerchant",
+      "replay.nonce",
+      "merchant.allowDeny",
+      "agent.allowDeny",
       "category.allow",
       "vendor.lcbFloor",
-      "intent.maxAmountBound",
+      "intent.priceBound",
       "perCall.cap",
-      "budget.daily",
+      "budget.period",
       "rate.limit",
       "proof.tierRequired",
       "escalate.aboveThreshold",
