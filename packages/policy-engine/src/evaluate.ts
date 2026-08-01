@@ -1,24 +1,24 @@
-import { canonAddress, canonTimestamp, canonUint256, canonUrl, hashSpendIntent } from "@pravvar/canon";
-import type { Hex } from "viem";
-import { evaluatePolicyActive, evaluateRuleChain } from "./rules";
+import { canonTimestamp, canonUint256, canonUrl, hashPurchaseIntent } from "@pravvar/canon";
 import type {
   Decision,
   DecisionOutcome,
   LedgerWindowState,
   Policy,
+  PurchaseIntent,
   RuleTraceEntry,
-  SpendIntentInput,
-} from "./types";
+} from "@pravvar/shared-types";
+import type { Hex } from "viem";
+import { evaluatePolicyActive, evaluateRuleChain } from "./rules";
 
 /**
- * `evaluateIntent` — the pure, deterministic preflight pipeline (PRD §7.1). No LLM (I1), no I/O,
- * no clock unless injected: given an intent, an active-policy record, and a ledger snapshot it
- * returns a §8.2-shaped Decision. Fail-closed (I2): any missing/malformed input yields a
- * BLOCKED_* / REJECTED_* outcome — never a silent APPROVE.
+ * `evaluateIntent` — the pure, deterministic preflight pipeline. No LLM, no I/O, no clock unless
+ * injected: given an intent, an active-policy record, and a ledger snapshot it returns a
+ * Decision. Fail-closed: any missing/malformed input yields a BLOCKED_* / REJECTED_* outcome —
+ * never a silent APPROVE.
  *
  * Pipeline: canonicalize+validate → policy-active lookup → state-assembly guard → RULE_EVAL
- * (the ordered §7.1 chain in `rules.ts` — all thirteen rules), short-circuiting on the first
- * fail/escalate with the full partial trace attached.
+ * (the ordered chain in `rules.ts`), short-circuiting on the first fail/escalate with the full
+ * partial trace attached.
  */
 
 const ZERO_HASH = `0x${"0".repeat(64)}` as Hex;
@@ -29,7 +29,7 @@ export interface EvaluateOptions {
 }
 
 export function evaluateIntent(
-  intent: SpendIntentInput,
+  intent: PurchaseIntent,
   policy: Policy | null | undefined,
   state: LedgerWindowState,
   opts?: EvaluateOptions,
@@ -63,18 +63,18 @@ export function evaluateIntent(
   }
   const active = policy as Policy;
 
-  // 3. STATE_ASSEMBLY — malformed ledger window ⇒ fail closed (I2), never evaluate on bad state.
+  // 3. STATE_ASSEMBLY — malformed ledger window ⇒ fail closed, never evaluate on bad state.
   if (!isValidLedgerState(state)) {
     return make(
       "BLOCKED_FAIL_CLOSED",
       intentHash,
-      ["ledger window state missing or malformed — failing closed (I2)"],
+      ["ledger window state missing or malformed — failing closed"],
       rules,
     );
   }
 
-  // 4. RULE_EVAL — the ordered §7.1 chain, short-circuit on first fail/escalate. Any unexpected
-  //    throw (e.g. a malformed prior-intent record) is caught and failed closed, never approved.
+  // 4. RULE_EVAL — the ordered chain, short-circuit on first fail/escalate. Any unexpected throw
+  //    is caught and failed closed, never approved.
   try {
     const { outcome, reason } = evaluateRuleChain({ intent, policy: active, state, nowMs }, rules);
     if (outcome) {
@@ -90,14 +90,14 @@ export function evaluateIntent(
     return make(
       "BLOCKED_FAIL_CLOSED",
       intentHash,
-      [`rule evaluation threw — failing closed (I2): ${err instanceof Error ? err.message : String(err)}`],
+      [`rule evaluation threw — failing closed: ${err instanceof Error ? err.message : String(err)}`],
       rules,
     );
   }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// validation (fail-closed boundary — treats input as untrusted at runtime, I3)
+// validation (fail-closed boundary — treats input as untrusted at runtime)
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface Validation {
@@ -122,14 +122,8 @@ function isNonNegUint256(x: unknown): x is bigint {
   }
 }
 
-function isValidAddress(x: unknown): boolean {
-  if (typeof x !== "string") return false;
-  try {
-    canonAddress(x);
-    return true;
-  } catch {
-    return false;
-  }
+function isNonEmptyString(x: unknown): boolean {
+  return typeof x === "string" && x.trim().length > 0;
 }
 
 function isValidUrl(x: unknown): boolean {
@@ -144,56 +138,60 @@ function isValidUrl(x: unknown): boolean {
 
 /**
  * Validate the intent's required fields and compute its intentHash. The engine boundary treats
- * intent input as untrusted (I3), so fields typed as `bigint`/`Hex` are re-checked at runtime;
- * the one cast to `Record<string, unknown>` is exactly to read those fields defensively.
+ * intent input as untrusted, so fields typed as `bigint`/`Hex` are re-checked at runtime; the one
+ * cast to `Record<string, unknown>` is exactly to read those fields defensively.
  */
-function validateIntent(intent: SpendIntentInput): Validation {
+function validateIntent(intent: PurchaseIntent): Validation {
   const reasons: string[] = [];
   if (!intent || typeof intent !== "object") {
     return { ok: false, reasons: ["intent missing or not an object"], intentHash: ZERO_HASH };
   }
   const r = intent as unknown as Record<string, unknown>;
 
-  if (!isValidAddress(r.owner)) reasons.push("owner is not a 20-byte hex address");
-  if (!isValidAddress(r.token)) reasons.push("token is not a 20-byte hex address");
-  if (!isNonNegUint256(r.buyerAgentId)) reasons.push("buyerAgentId is not a uint256 bigint");
-  if (!isNonNegUint256(r.workerAgentId)) reasons.push("workerAgentId is not a uint256 bigint");
-  if (!isNonNegUint256(r.maxAmount)) reasons.push("maxAmount is not a uint256 bigint");
-  if (!isNonNegUint256(r.deadline)) reasons.push("deadline is not a uint256 bigint");
-  if (!isNonNegUint256(r.nonce)) reasons.push("nonce is not a uint256 bigint");
+  if (!isNonEmptyString(r.orgId)) reasons.push("orgId is not a non-empty string");
+  if (!isNonEmptyString(r.agentId)) reasons.push("agentId is not a non-empty string");
+  if (!isNonEmptyString(r.proposalId)) reasons.push("proposalId is not a non-empty string");
   if (!isBytes32(r.taskHash)) reasons.push("taskHash is not a bytes32");
-  if (!isBytes32(r.acceptanceHash)) reasons.push("acceptanceHash is not a bytes32");
-  if (!isBytes32(r.schemaHash)) reasons.push("schemaHash is not a bytes32");
   if (!isBytes32(r.policyHash)) reasons.push("policyHash is not a bytes32");
-  if (!isBytes32(r.paramsHash)) reasons.push("paramsHash is not a bytes32");
-  if (!isValidUrl(r.endpoint)) reasons.push("endpoint is not an absolute URL");
-  if (!isValidAddress(r.recipientAddress)) reasons.push("recipientAddress is not a 20-byte hex address");
-  if (typeof r.category !== "string" || r.category.trim().length === 0) {
-    reasons.push("category is not a non-empty string");
-  }
+  if (!isNonNegUint256(r.nonce)) reasons.push("nonce is not a uint256 bigint");
+  if (!isNonNegUint256(r.deadline)) reasons.push("deadline is not a uint256 bigint");
+  if (!isNonNegUint256(r.maxAmountCents)) reasons.push("maxAmountCents is not a uint256 bigint");
   if (typeof r.amount !== "number" || !Number.isFinite(r.amount) || r.amount < 0) {
     reasons.push("amount is not a finite, non-negative number");
+  }
+  if (r.currency !== "USD") reasons.push("currency is not USD");
+
+  const product = r.product as Record<string, unknown> | undefined;
+  if (!product || typeof product !== "object") {
+    reasons.push("product is missing or not an object");
+  } else {
+    if (!isNonEmptyString(product.title)) reasons.push("product.title is not a non-empty string");
+    if (!isNonEmptyString(product.merchantDomain)) reasons.push("product.merchantDomain is not a non-empty string");
+    if (!isNonEmptyString(product.merchantName)) reasons.push("product.merchantName is not a non-empty string");
+    if (!isValidUrl(product.productUrl)) reasons.push("product.productUrl is not an absolute URL");
+    if (!isBytes32(product.productHash)) reasons.push("product.productHash is not a bytes32");
+    if (!isNonEmptyString(product.category)) reasons.push("product.category is not a non-empty string");
   }
 
   return { ok: reasons.length === 0, reasons, intentHash: tryHashIntent(intent) };
 }
 
-/** Compute the §8.1 intentHash via `@pravvar/canon`; return the zero hash if any struct field is
- *  unhashable (so a malformed intent still yields a well-shaped Decision). */
-function tryHashIntent(intent: SpendIntentInput): Hex {
+/** Compute the intentHash via `@pravvar/canon`; return the zero hash if unhashable. */
+function tryHashIntent(intent: PurchaseIntent): Hex {
   try {
-    return hashSpendIntent({
-      owner: canonAddress(intent.owner),
-      buyerAgentId: intent.buyerAgentId,
-      workerAgentId: intent.workerAgentId,
-      token: canonAddress(intent.token),
-      maxAmount: intent.maxAmount,
+    return hashPurchaseIntent({
+      orgId: intent.orgId.trim(),
+      agentId: intent.agentId.trim(),
+      merchantDomain: intent.product.merchantDomain.trim().toLowerCase(),
+      productUrl: canonUrl(intent.product.productUrl),
+      category: intent.product.category.trim().toLowerCase(),
       taskHash: intent.taskHash,
-      acceptanceHash: intent.acceptanceHash,
-      schemaHash: intent.schemaHash,
+      productHash: intent.product.productHash,
       policyHash: intent.policyHash,
-      deadline: intent.deadline,
+      amountMinor: BigInt(Math.round(intent.amount * 100)),
+      maxAmountMinor: intent.maxAmountCents,
       nonce: intent.nonce,
+      deadline: intent.deadline,
     });
   } catch {
     return ZERO_HASH;
@@ -203,15 +201,16 @@ function tryHashIntent(intent: SpendIntentInput): Hex {
 function isValidLedgerState(state: LedgerWindowState): boolean {
   if (!state || typeof state !== "object") return false;
   const s = state as unknown as Record<string, unknown>;
-  const spent = s.spentTodayByAgent;
+  const spent = s.spentInPeriodByAgent;
   if (typeof spent !== "number" || !Number.isFinite(spent) || spent < 0) return false;
   if (!Array.isArray(s.recentIntents)) return false;
-  const calls = s.callsInLastHour;
+  const calls = s.purchasesInLastHour;
   if (typeof calls !== "number" || !Number.isFinite(calls) || calls < 0) return false;
-  const lastByService = s.lastCallByService;
-  if (!lastByService || typeof lastByService !== "object" || Array.isArray(lastByService)) return false;
-  for (const v of Object.values(lastByService as Record<string, unknown>)) {
+  const lastByMerchant = s.lastPurchaseByMerchant;
+  if (!lastByMerchant || typeof lastByMerchant !== "object" || Array.isArray(lastByMerchant)) return false;
+  for (const v of Object.values(lastByMerchant as Record<string, unknown>)) {
     if (typeof v !== "number" || !Number.isFinite(v)) return false;
   }
+  if (!Array.isArray(s.usedNonces)) return false;
   return true;
 }
