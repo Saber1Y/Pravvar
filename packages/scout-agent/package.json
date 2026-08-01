@@ -1,0 +1,21 @@
+{
+  "name": "@pravvar/scout-agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Pravvar scout: real product discovery (SerpAPI) → Groq ranking → policy evaluation → Prava card mint → receipt audit.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@pravvar/canon": "workspace:*",
+    "@pravvar/policy-engine": "workspace:*",
+    "@pravvar/policy-store": "workspace:*",
+    "@pravvar/prava-client": "workspace:*",
+    "@pravvar/shared-types": "workspace:*",
+    "viem": "^2.27.0"
+  }
+}

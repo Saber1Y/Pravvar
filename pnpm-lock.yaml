@@ -29,6 +29,9 @@ importers:
       '@pravvar/prava-client':
         specifier: workspace:*
         version: link:../../packages/prava-client
+      '@pravvar/scout-agent':
+        specifier: workspace:*
+        version: link:../../packages/scout-agent
       '@pravvar/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
@@ -41,9 +44,6 @@ importers:
       react-dom:
         specifier: ^19.1.0
         version: 19.2.8(react@19.2.8)
-      server-only:
-        specifier: ^0.0.1
-        version: 0.0.1
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
@@ -99,6 +99,27 @@ importers:
       '@pravvar/shared-types':
         specifier: workspace:*
         version: link:../shared-types
+
+  packages/scout-agent:
+    dependencies:
+      '@pravvar/canon':
+        specifier: workspace:*
+        version: link:../canon
+      '@pravvar/policy-engine':
+        specifier: workspace:*
+        version: link:../policy-engine
+      '@pravvar/policy-store':
+        specifier: workspace:*
+        version: link:../policy-store
+      '@pravvar/prava-client':
+        specifier: workspace:*
+        version: link:../prava-client
+      '@pravvar/shared-types':
+        specifier: workspace:*
+        version: link:../shared-types
+      viem:
+        specifier: ^2.27.0
+        version: 2.55.10(typescript@5.9.3)
 
   packages/shared-types:
     dependencies:
@@ -649,9 +670,6 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  server-only@0.0.1:
-    resolution: {integrity: sha512-qepMx2JxAa5jjfzxG79yPPq+8BuFToHd1hm7kI+Z4zAq1ftQiP7HcxMhDDItrbtwVeLg/cY2JnKnrcFkmiswNA==}
-
   sharp@0.34.5:
     resolution: {integrity: sha512-Ou9I5Ft9WNcCbXrU9cMgPBcCK8LiwLqcbywW3t4oDV37n1pzpuNLsYiAV8eODnjbtQlSDwZ2cUEeQz4E54Hltg==}
     engines: {node: ^18.17.0 || ^20.3.0 || >=21.0.0}
@@ -1102,8 +1120,6 @@ snapshots:
 
   semver@7.8.5:
     optional: true
-
-  server-only@0.0.1: {}
 
   sharp@0.34.5:
     dependencies:
