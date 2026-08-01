@@ -3,6 +3,7 @@ import { getStore } from "@/lib/db";
 import { Reveal } from "@/components/landing/Reveal";
 import { Terminal } from "@/components/landing/Terminal";
 import { StatValue } from "@/components/landing/Stats";
+import { Logo } from "@/components/Logo";
 import "./landing.css";
 
 export const dynamic = "force-dynamic";
@@ -73,10 +74,7 @@ export default async function LandingPage() {
 
       <nav className="l-nav">
         <Link className="l-brand" href="/">
-          <span className="brand-mark">P</span>
-          <span className="brand-name">
-            Prav<span>var</span>
-          </span>
+          <Logo />
         </Link>
         <div className="l-nav-links">
           <a href="#features">Features</a>
@@ -220,9 +218,7 @@ export default async function LandingPage() {
       </section>
 
       <footer className="l-footer">
-        <span className="brand-name">
-          Prav<span>var</span>
-        </span>
+        <Logo size={22} />
         <span className="muted">Policy-gated agentic commerce · sandbox build</span>
       </footer>
     </div>
