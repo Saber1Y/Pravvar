@@ -158,42 +158,57 @@ export class ScoutAgent {
     }
 
     await this.config.store.updateProposal(proposalId, { intent, status: "CARD_ISSUED" });
-    const payment = await this.config.prava.payForIntent(intent, {
-      customerId: input.customerId,
-      ...(input.mandateId !== undefined ? { mandateId: input.mandateId } : {}),
-    });
 
-    const report = await this.config.prava.reportMandateCharge(
-      payment.mandateId,
-      payment.transactionId,
-      { txnStatus: "APPROVED", txnType: "PURCHASE", amountPaid: payment.amount },
-    );
+    try {
+      const payment = await this.config.prava.payForIntent(intent, {
+        customerId: input.customerId,
+        ...(input.mandateId !== undefined ? { mandateId: input.mandateId } : {}),
+      });
 
-    const receipt: PurchaseReceipt = {
-      receiptId: `receipt_${randomUUID()}`,
-      proposalId,
-      intentHash: decision.intentHash,
-      intent,
-      decision,
-      prava: {
-        mandateId: payment.mandateId,
-        transactionId: payment.transactionId,
-        orderId: payment.orderId,
-        status: report.status === "completed" ? "COMPLETED" : "FAILED",
-        reportedOutcome: "APPROVED",
-      },
-      createdAt: new Date().toISOString(),
-    };
-    await this.config.store.createReceipt(receipt);
-    await this.config.store.updateProposal(proposalId, { status: "COMPLETED" });
+      const report = await this.config.prava.reportMandateCharge(
+        payment.mandateId,
+        payment.transactionId,
+        { txnStatus: "APPROVED", txnType: "PURCHASE", amountPaid: payment.amount },
+      );
 
-    return {
-      proposal,
-      decision,
-      payment,
-      receipt,
-      summary: `Card minted (${payment.amount} USD) — visa confirmation ${report.visaConfirmation}.`,
-    };
+      const receipt: PurchaseReceipt = {
+        receiptId: `receipt_${randomUUID()}`,
+        proposalId,
+        intentHash: decision.intentHash,
+        intent,
+        decision,
+        prava: {
+          mandateId: payment.mandateId,
+          transactionId: payment.transactionId,
+          orderId: payment.orderId,
+          status: report.status === "completed" ? "COMPLETED" : "FAILED",
+          reportedOutcome: "APPROVED",
+        },
+        createdAt: new Date().toISOString(),
+      };
+      await this.config.store.createReceipt(receipt);
+      await this.config.store.updateProposal(proposalId, { status: "COMPLETED" });
+
+      return {
+        proposal,
+        decision,
+        payment,
+        receipt,
+        summary: `Card minted (${payment.amount} USD) — visa confirmation ${report.visaConfirmation}.`,
+      };
+    } catch (err) {
+      // Fail-closed: never fabricate a purchase. Leave the APPROVED decision and intent on the
+      // proposal so reviewers can re-run the charge, but surface the exact reason payment stopped.
+      const message = err instanceof Error ? err.message : String(err);
+      await this.config.store.updateProposal(proposalId, { status: "FAILED" });
+      return {
+        proposal,
+        decision,
+        payment: null,
+        receipt: null,
+        summary: `Approved by policy but payment failed: ${message}`,
+      };
+    }
   }
 
   private async resolvePolicy(input: ScoutRunInput): Promise<PolicyRecord | null> {

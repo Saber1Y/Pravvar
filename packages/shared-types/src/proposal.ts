@@ -9,7 +9,8 @@ export type ProposalStatus =
   | "ESCALATED"
   | "CARD_ISSUED"
   | "COMPLETED"
-  | "REJECTED";
+  | "REJECTED"
+  | "FAILED";
 
 /** A product the scout agent found via real discovery (SerpAPI), before selection. */
 export interface ScoredProduct {
