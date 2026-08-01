@@ -15,7 +15,8 @@
     "test:canon": "node --import tsx --test packages/canon/test/*.test.ts",
     "test:policy": "node --import tsx --test packages/policy-engine/test/*.test.ts",
     "test:store": "node --import tsx --test packages/policy-store/test/*.test.ts",
-    "test:prava": "node --import tsx --test packages/prava-client/test/*.test.ts"
+    "test:prava": "node --import tsx --test packages/prava-client/test/*.test.ts",
+    "test:scout": "node --import tsx --test packages/scout-agent/test/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
