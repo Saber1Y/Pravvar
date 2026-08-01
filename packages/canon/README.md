@@ -10,7 +10,7 @@ Two surfaces:
 - **Surface A — canonical JSON** (policies, decisions, metadata): RFC 8785 (JCS)
   canonicalization + `keccak256`.
 - **Surface B — PurchaseIntent struct hash**: `keccak256(abi.encode(...))` over the
-  intent fields, differential-tested byte-for-byte.
+  12 canonicalized intent fields, each flipped-field tested.
 
 ## Numeric policy (the load-bearing decision)
 

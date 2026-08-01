@@ -13,7 +13,7 @@ export {
   canonUrl,
 } from "./domain";
 export {
-  hashSpendIntent,
-  SPEND_INTENT_ABI_PARAMS,
-  type SpendIntent,
-} from "./spendIntent";
+  hashPurchaseIntent,
+  PURCHASE_INTENT_ABI_PARAMS,
+  type PurchaseIntentHashInput,
+} from "./purchaseIntent";
