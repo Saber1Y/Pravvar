@@ -1,0 +1,16 @@
+import { RunAgent } from "./RunAgent";
+
+export const metadata = { title: "Scout agent · Pravvar" };
+
+export default function AgentPage() {
+  return (
+    <div>
+      <h1>Scout agent</h1>
+      <p className="sub">
+        Real discovery (SerpAPI) → Groq ranking → the deterministic policy engine → a single-use Prava
+        card against your approved mandate → receipt audit. One run, end to end.
+      </p>
+      <RunAgent />
+    </div>
+  );
+}
