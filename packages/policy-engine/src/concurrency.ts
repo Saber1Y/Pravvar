@@ -1,12 +1,12 @@
 import { evaluateIntent, type EvaluateOptions } from "./evaluate";
-import type { Decision, LedgerWindowState, Policy, SpendIntentInput } from "./types";
+import type { Decision, LedgerWindowState, Policy, PurchaseIntent } from "@pravvar/shared-types";
 
 /**
  * The partition key for ALL per-caller ephemeral preflight state — the budget window, rolling-hour
  * rate limit, duplicate/cooldown clocks, AND the serialization lock. It is the POLICY ID, never the
- * raw `buyerAgentId`.
+ * raw agent id.
  *
- * WHY POLICY ID AND NOT `buyerAgentId`: `buyerAgentId` is an unqualified, caller-supplied value that
+ * WHY POLICY ID AND NOT THE AGENT ID: the agent id is an unqualified, caller-supplied value that
  * is often literally the ubiquitous "1" across unrelated demo/test agents. Two different owners whose
  * agents happen to share that value would otherwise collapse into ONE budget bucket, one rate limit,
  * one duplicate/cooldown state, and one lock — one tenant's spend silently eating another's. The
@@ -31,7 +31,7 @@ export function ledgerPartitionKey(policyId: string | null | undefined): string 
  * Per-partition serialization for preflight (PRD §7.1: "Concurrency: per-agent Redis lock serializes
  * intents (no budget race)"; threat model §16 "Budget race → per-agent lock"). The lock is keyed by
  * the `ledgerPartitionKey` (policyId) so racing intents for the SAME policy serialize while different
- * policies — including different owners' agents that collide on `buyerAgentId` — run in parallel.
+ * policies — including different owners' agents that collide on the same agent id — run in parallel.
  *
  * WHY IN-MEMORY IS CORRECT FOR THIS SLICE: the budget race is between two intents FOR THE SAME
  * PARTITION arriving concurrently. Within a single Node process they share this event loop, so an
@@ -89,7 +89,7 @@ export interface Ledger {
   /** Apply an APPROVED intent's effect (called inside the lock, before the lock is released). */
   commitApproved(
     partitionKey: string,
-    intent: SpendIntentInput,
+    intent: PurchaseIntent,
     decision: Decision,
   ): void | Promise<void>;
 }
@@ -108,7 +108,7 @@ const defaultLock = new PerAgentLock();
  * policy that are each individually within budget but jointly over it can never both APPROVE.
  */
 export async function evaluateIntentSerialized(
-  intent: SpendIntentInput,
+  intent: PurchaseIntent,
   policy: Policy | null | undefined,
   ledger: Ledger,
   opts?: SerializeOptions,

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@pravvar/canon": "workspace:*",
+    "@pravvar/shared-types": "workspace:*",
     "viem": "^2.55.0"
   }
 }

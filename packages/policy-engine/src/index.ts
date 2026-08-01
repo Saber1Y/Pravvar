@@ -1,10 +1,11 @@
 /**
- * @pravvar/policy-engine — deterministic preflight policy engine (PRD §7.1).
+ * @pravvar/policy-engine — deterministic preflight policy engine.
  *
  * Full RULE_EVAL slice: intent canonicalization/validation, policy-active lookup, all thirteen
- * §7.1 RULE_EVAL rules (including replay/CBC inject, vendor LCB floor inject, proof-tier
- * requirement), and the per-agent concurrency lock. Bureau scores, CBC challenges, and available
- * proof tiers are injected on `LedgerWindowState` — this package stays pure (no I/O).
+ * RULE_EVAL rules (duplicate, cooldown, replay, merchant/agent/category allow-deny, vendor risk
+ * floor, price bound, per-call cap, period budget, rate limit, proof tier, escalate-above), and
+ * the per-agent concurrency lock. Ledger state is injected on `LedgerWindowState` — this package
+ * stays pure (no I/O).
  *
  * Invariants: I1 (no LLM) and I2 (fail closed — never silent APPROVE).
  */
@@ -34,7 +35,7 @@ export type {
   OnPerCallCapExceeded,
   OnBelowFloor,
   OnScoreUnavailable,
-  SpendIntentInput,
+  PurchaseIntent,
   LedgerWindowState,
   RecentIntent,
-} from "./types";
+} from "@pravvar/shared-types";
