@@ -1,8 +1,13 @@
 import type { Decision, PurchaseIntent } from "./index";
 
-/** Prava sandbox session state as observed by the receipt writer. */
+/** Prava flow state as observed by the receipt writer. One of session or mandate is present. */
 export interface PravaReceiptMeta {
-  readonly sessionId: string;
+  /** Prava checkout session that issued the credential (session flow). */
+  readonly sessionId?: string;
+  /** Prava mandate charged (mandate flow — the agent's default path). */
+  readonly mandateId?: string;
+  /** The Prava transaction id the mandate charge/report refers to. */
+  readonly transactionId?: string;
   readonly orderId?: string;
   readonly status: "PENDING" | "COMPLETED" | "DECLINED" | "FAILED";
   /** Reported back to Prava after checkout (`report_status`). */
