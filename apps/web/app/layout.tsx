@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Sora } from "next/font/google";
 import "./globals.css";
-import { Sidebar } from "@/components/Sidebar";
 
 export const metadata: Metadata = {
   title: "Pravvar",
@@ -18,12 +17,7 @@ const sora = Sora({
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={sora.variable}>
-      <body>
-        <Sidebar />
-        <main className="content">
-          <div className="page">{children}</div>
-        </main>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
