@@ -1,5 +1,5 @@
 import { hashCanonicalJson } from "../src/canonicalize";
-import { hashSpendIntent } from "../src/spendIntent";
+import { hashPurchaseIntent } from "../src/purchaseIntent";
 import { FIXED_INTENT, FIXED_JSON } from "./determinism-inputs";
 
 /**
@@ -10,6 +10,6 @@ import { FIXED_INTENT, FIXED_JSON } from "./determinism-inputs";
 process.stdout.write(
   JSON.stringify({
     canonJson: hashCanonicalJson(FIXED_JSON),
-    spendIntent: hashSpendIntent(FIXED_INTENT),
+    purchaseIntent: hashPurchaseIntent(FIXED_INTENT),
   }),
 );
