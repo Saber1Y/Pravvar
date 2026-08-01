@@ -1,0 +1,17 @@
+{
+  "name": "@pravvar/policy-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pravvar deterministic policy engine. Full rule slice: intent canonicalization/validation, policy-active lookup, all thirteen RULE_EVAL rules, and the per-agent concurrency lock. Ported from @pravvar/policy-engine. Pure — no I/O, no LLM on the money path.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@pravvar/canon": "workspace:*",
+    "viem": "^2.55.0"
+  }
+}
