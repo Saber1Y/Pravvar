@@ -28,6 +28,16 @@ export function ledgerPartitionKey(policyId: string | null | undefined): string 
 }
 
 /**
+ * Inverse of `ledgerPartitionKey`: recover the policy id from a partition key. Returns `null` for
+ * an unparseable key (e.g. the `policy:∅` no-active-policy path, which has no tenant bucket).
+ */
+export function parseLedgerPartitionKey(partitionKey: string): string | null {
+  if (!partitionKey.startsWith("policy:")) return null;
+  const policyId = partitionKey.slice("policy:".length);
+  return policyId === "∅" ? null : policyId;
+}
+
+/**
  * Per-partition serialization for preflight (PRD §7.1: "Concurrency: per-agent Redis lock serializes
  * intents (no budget race)"; threat model §16 "Budget race → per-agent lock"). The lock is keyed by
  * the `ledgerPartitionKey` (policyId) so racing intents for the SAME policy serialize while different
@@ -84,8 +94,12 @@ export class PerAgentLock {
  * later step; any object satisfying this interface works (see the in-memory ledger in the tests).
  */
 export interface Ledger {
-  /** Read the current window snapshot for the partition (called inside the lock, at evaluation time). */
-  read(partitionKey: string): LedgerWindowState | Promise<LedgerWindowState>;
+  /**
+   * Read the current window snapshot for the partition (called inside the lock, at evaluation
+   * time). The active policy is passed through so a store can compute period-relative totals
+   * (budget window, duplicate TTL) without a second lookup.
+   */
+  read(partitionKey: string, policy?: Policy | null): LedgerWindowState | Promise<LedgerWindowState>;
   /** Apply an APPROVED intent's effect (called inside the lock, before the lock is released). */
   commitApproved(
     partitionKey: string,
@@ -116,7 +130,7 @@ export async function evaluateIntentSerialized(
   const lock = opts?.lock ?? defaultLock;
   const partitionKey = ledgerPartitionKey(policy?.id);
   return lock.runExclusive(partitionKey, async () => {
-    const state = await ledger.read(partitionKey);
+    const state = await ledger.read(partitionKey, policy);
     const decision = evaluateIntent(intent, policy, state, opts);
     if (decision.decision === "APPROVED") {
       await ledger.commitApproved(partitionKey, intent, decision);

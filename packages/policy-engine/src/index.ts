@@ -14,6 +14,7 @@ export {
   PerAgentLock,
   evaluateIntentSerialized,
   ledgerPartitionKey,
+  parseLedgerPartitionKey,
   type Ledger,
   type SerializeOptions,
 } from "./concurrency";

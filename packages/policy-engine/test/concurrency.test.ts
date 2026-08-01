@@ -5,6 +5,7 @@ import {
   evaluateIntent,
   evaluateIntentSerialized,
   ledgerPartitionKey,
+  parseLedgerPartitionKey,
   type Decision,
   type Ledger,
   type LedgerWindowState,
@@ -135,6 +136,17 @@ describe("budget race", () => {
     assert.equal(ledger.total(ledgerPartitionKey("111")), 20, "policy X's bucket holds only X's spend");
     assert.equal(ledger.total(ledgerPartitionKey("222")), 20, "policy Y's bucket holds only Y's spend");
     assert.notEqual(ledgerPartitionKey("111"), ledgerPartitionKey("222"));
+  });
+});
+
+describe("ledger partition key", () => {
+  test("roundtrips a real policy id", () => {
+    assert.equal(parseLedgerPartitionKey(ledgerPartitionKey("12")), "12");
+  });
+
+  test("the no-active-policy key parses to null", () => {
+    assert.equal(parseLedgerPartitionKey(ledgerPartitionKey(null)), null);
+    assert.equal(parseLedgerPartitionKey("nonsense"), null);
   });
 });
 
