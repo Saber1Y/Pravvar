@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 
 /**
  * Load the monorepo root `.env` into `process.env` when running from a sub-workspace (the Next app
@@ -8,12 +8,17 @@ import { resolve } from "node:path";
  * overrides them.
  */
 export function loadRepoEnv(): void {
-  const candidates = [resolve(process.cwd(), "..", ".env"), resolve(process.cwd(), ".env")];
-  for (const path of candidates) {
-    if (existsSync(path)) {
-      process.loadEnvFile(path);
+  const start = process.cwd();
+  let dir = start;
+  while (true) {
+    const envPath = resolve(dir, ".env");
+    if (existsSync(envPath)) {
+      process.loadEnvFile(envPath);
       return;
     }
+    const parent = dirname(dir);
+    if (parent === dir) return;
+    dir = parent;
   }
 }
 
