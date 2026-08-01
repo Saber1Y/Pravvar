@@ -1,0 +1,19 @@
+{
+  "name": "@pravvar/policy-store",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pravvar durable store — Supabase (Postgres) persistence for policies, approved-purchase commitments (the ledger window), proposals, and receipts. Implements the policy-engine Ledger contract.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@pravvar/policy-engine": "workspace:*",
+    "@pravvar/shared-types": "workspace:*",
+    "@supabase/supabase-js": "^2.111.0",
+    "viem": "^2.55.0"
+  }
+}
