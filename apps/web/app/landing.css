@@ -125,10 +125,7 @@
 }
 
 .l-title .grad {
-  background: linear-gradient(92deg, #f0fdfa 0%, #5eead4 55%, #0d9488 110%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--accent-strong);
 }
 
 .l-sub {
@@ -162,7 +159,7 @@
 }
 
 .terminal {
-  background: linear-gradient(180deg, #0b1320, #0a111d);
+  background: #0a111d;
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(94, 234, 212, 0.1);
@@ -273,10 +270,7 @@
   font-size: 32px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  background: linear-gradient(120deg, #f0fdfa, #5eead4);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text);
 }
 
 .l-stat-label {
@@ -321,7 +315,7 @@
   padding: 26px 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(13, 21, 33, 0.9), rgba(13, 21, 33, 0.5));
+  background: var(--panel);
   position: relative;
   overflow: hidden;
   transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
@@ -332,7 +326,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), transparent 75%);
+  background: var(--accent);
   opacity: 0;
   transition: opacity 0.22s ease;
 }
@@ -455,9 +449,7 @@
   text-align: center;
   border: 1px solid rgba(13, 148, 136, 0.35);
   border-radius: 24px;
-  background:
-    radial-gradient(600px 220px at 50% 0%, rgba(13, 148, 136, 0.16), transparent 70%),
-    rgba(13, 22, 20, 0.7);
+  background: var(--panel);
 }
 
 /* ── Footer ───────────────────────────────────────────────────────────────── */
