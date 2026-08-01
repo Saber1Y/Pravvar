@@ -12,7 +12,8 @@
     "test": "pnpm -r test",
     "build": "pnpm -r build",
     "test:canon": "node --import tsx --test packages/canon/test/*.test.ts",
-    "test:policy": "node --import tsx --test packages/policy-engine/test/*.test.ts"
+    "test:policy": "node --import tsx --test packages/policy-engine/test/*.test.ts",
+    "test:store": "node --import tsx --test packages/policy-store/test/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
