@@ -13,11 +13,11 @@
     "@pravvar/policy-engine": "workspace:*",
     "@pravvar/policy-store": "workspace:*",
     "@pravvar/prava-client": "workspace:*",
+    "@pravvar/scout-agent": "workspace:*",
     "@pravvar/shared-types": "workspace:*",
     "next": "^15.3.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "server-only": "^0.0.1"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

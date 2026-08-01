@@ -1,5 +1,6 @@
 import "server-only";
 import { PolicyStore } from "@pravvar/policy-store";
+import "./env";
 
 /** Server-side store; returns null (not throws) when the env is not configured. */
 export function getStore(): PolicyStore | null {
