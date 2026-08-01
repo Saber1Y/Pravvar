@@ -13,11 +13,16 @@ export default async function MandatesPage() {
 
   return (
     <div>
-      <h1>Mandates</h1>
-      <p className="sub">
-        Prava merchant mandates. Approve a merchant once in the Prava iframe; the agent then mints a
-        single-use card per purchase with no per-purchase passkey.
-      </p>
+      <div className="page-head">
+        <div>
+          <p className="kicker">Approvals</p>
+          <h1>Mandates</h1>
+          <p className="sub">
+            Prava merchant mandates. Approve a merchant once in the Prava hosted approval; the agent then
+            mints a single-use card per purchase with no per-purchase passkey.
+          </p>
+        </div>
+      </div>
 
       <div className="card">
         {mandates.length === 0 ? (

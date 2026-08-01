@@ -1,35 +1,28 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Sora } from "next/font/google";
 import "./globals.css";
+import { Sidebar } from "@/components/Sidebar";
 
 export const metadata: Metadata = {
   title: "Pravvar",
   description: "Policy-gated agentic commerce — approve a merchant once, let your agent buy within your rules.",
 };
 
-const NAV = [
-  { href: "/", label: "Dashboard" },
-  { href: "/agent", label: "Scout" },
-  { href: "/policies", label: "Policies" },
-  { href: "/mandates", label: "Mandates" },
-  { href: "/audit", label: "Audit" },
-];
+const sora = Sora({
+  subsets: ["latin"],
+  variable: "--font-sora",
+  display: "swap",
+  weight: ["300", "400", "500", "600", "700", "800"],
+});
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={sora.variable}>
       <body>
-        <nav className="topbar">
-          <Link className="brand" href="/">
-            Prav<span>var</span>
-          </Link>
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href}>
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <main>{children}</main>
+        <Sidebar />
+        <main className="content">
+          <div className="page">{children}</div>
+        </main>
       </body>
     </html>
   );

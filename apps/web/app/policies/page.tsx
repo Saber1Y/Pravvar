@@ -12,8 +12,9 @@ export default async function PoliciesPage() {
 
   return (
     <div>
-      <div className="row" style={{ justifyContent: "space-between" }}>
+      <div className="page-head">
         <div>
+          <p className="kicker">Rulebook</p>
           <h1>Policies</h1>
           <p className="sub">The deterministic rules every agent purchase is evaluated against.</p>
         </div>

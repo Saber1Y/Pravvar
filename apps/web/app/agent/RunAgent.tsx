@@ -14,6 +14,8 @@ interface RunResponse {
   summary?: string;
 }
 
+const STEPS = ["Discover", "Rank", "Policy", "Mint", "Receipt"];
+
 function maskCard(token: string): string {
   return token.length > 8 ? `${token.slice(0, 4)}••••${token.slice(-4)}` : "••••";
 }
@@ -52,7 +54,22 @@ export function RunAgent(): React.ReactElement {
 
   return (
     <div>
-      <form onSubmit={submit}>
+      <div className="pipeline">
+        {STEPS.map((label, i) => {
+          const state = busy ? (i < 2 ? "done" : i === 2 ? "now" : "") : "";
+          return (
+            <div key={label} className="step-wrap">
+              <span className={`step ${state}`}>
+                <span className="step-dot" />
+                {label}
+              </span>
+              {i < STEPS.length - 1 && <span className="step-arrow">→</span>}
+            </div>
+          );
+        })}
+      </div>
+
+      <form className="narrow" onSubmit={submit}>
         <label>
           What should the agent buy?
           <textarea
@@ -77,24 +94,34 @@ export function RunAgent(): React.ReactElement {
           </label>
         </div>
         <button type="submit" disabled={busy}>
-          {busy ? "Running (SerpAPI → Groq → policy → Prava)…" : "Run scout"}
+          {busy ? "Running the pipeline…" : "Run scout"}
         </button>
       </form>
 
-      {result?.error && <div className="banner">{result.error}</div>}
+      {busy && (
+        <div className="card" style={{ marginTop: 18 }}>
+          <div className="skeleton" style={{ height: 16, width: "45%", marginBottom: 12 }} />
+          <div className="skeleton" style={{ height: 14, width: "90%", marginBottom: 8 }} />
+          <div className="skeleton" style={{ height: 14, width: "75%" }} />
+        </div>
+      )}
 
-      {result?.summary && (
-        <div className="card">
+      {!busy && result?.error && <div className="banner err">{result.error}</div>}
+
+      {!busy && result?.summary && (
+        <div className="card" style={{ marginTop: 18 }}>
           <h2>Result</h2>
           <p>{result.summary}</p>
         </div>
       )}
 
-      {result?.decision && (
+      {!busy && result?.decision && (
         <div className="card">
           <h2>Policy decision</h2>
           <p>
-            <span className="badge ok">{result.decision.decision}</span>{" "}
+            <span className={`badge ${result.decision.decision === "APPROVED" ? "ok" : "bad"}`}>
+              {result.decision.decision}
+            </span>{" "}
             <span className="muted mono">
               {shortHash(result.decision.intentHash)} · policy {result.decision.policyId.slice(0, 8)} v
               {result.decision.policyVersion}
@@ -110,43 +137,47 @@ export function RunAgent(): React.ReactElement {
         </div>
       )}
 
-      {result?.proposal && (
+      {!busy && result?.proposal && (
         <div className="card">
-          <h2>Discovery</h2>
-          <p className="muted">
-            {result.proposal.products.length} real products found · top pick by the ranker
-          </p>
-          <table>
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th>Product</th>
-                <th>Merchant</th>
-                <th>Price</th>
-                <th>Reasoning</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.proposal.products.slice(0, 5).map((p) => (
-                <tr key={p.rank}>
-                  <td>{p.rank}</td>
-                  <td>
-                    {p.title}
-                    <div className="muted mono" style={{ fontSize: 12 }}>
-                      {p.merchantDomain}
-                    </div>
-                  </td>
-                  <td>{p.merchant}</td>
-                  <td>{money(p.price)}</td>
-                  <td className="muted">{p.reasoning}</td>
+          <div className="card-head">
+            <h2>Discovery</h2>
+            <span className="badge">
+              {result.proposal.products.length} real products · top pick by ranker
+            </span>
+          </div>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Product</th>
+                  <th>Merchant</th>
+                  <th>Price</th>
+                  <th>Reasoning</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {result.proposal.products.slice(0, 5).map((p) => (
+                  <tr key={p.rank}>
+                    <td>{p.rank}</td>
+                    <td>
+                      {p.title}
+                      <div className="muted mono" style={{ fontSize: 12 }}>
+                        {p.merchantDomain}
+                      </div>
+                    </td>
+                    <td>{p.merchant}</td>
+                    <td>{money(p.price)}</td>
+                    <td className="muted">{p.reasoning}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
-      {result?.payment && (
+      {!busy && result?.payment && (
         <div className="card">
           <h2>Card minted</h2>
           <p>
@@ -159,7 +190,7 @@ export function RunAgent(): React.ReactElement {
         </div>
       )}
 
-      {result?.receipt && (
+      {!busy && result?.receipt && (
         <div className="card">
           <h2>Receipt</h2>
           <p>

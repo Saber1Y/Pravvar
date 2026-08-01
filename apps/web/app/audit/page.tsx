@@ -13,8 +13,13 @@ export default async function AuditPage() {
 
   return (
     <div>
-      <h1>Audit</h1>
-      <p className="sub">The durable trail: what the agent proposed, what the policy decided, what was paid.</p>
+      <div className="page-head">
+        <div>
+          <p className="kicker">Ledger</p>
+          <h1>Audit</h1>
+          <p className="sub">The durable trail: what the agent proposed, what the policy decided, what was paid.</p>
+        </div>
+      </div>
 
       <div className="card">
         <h2>Proposals</h2>

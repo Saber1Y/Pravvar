@@ -9,11 +9,16 @@ export default function NewPolicyPage() {
       <Link href="/policies" className="muted" style={{ fontSize: 13 }}>
         ← Policies
       </Link>
-      <h1>New policy</h1>
-      <p className="sub">
-        Every agent purchase is evaluated against an ACTIVE policy. The engine fail-closes with no policy
-        in force.
-      </p>
+      <div className="page-head" style={{ marginTop: 8 }}>
+        <div>
+          <p className="kicker">Rulebook</p>
+          <h1>New policy</h1>
+          <p className="sub">
+            Every agent purchase is evaluated against an ACTIVE policy. The engine fail-closes with no policy
+            in force.
+          </p>
+        </div>
+      </div>
       <PolicyForm />
     </div>
   );

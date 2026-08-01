@@ -33,8 +33,9 @@ export default async function PolicyDetailPage({ params }: { params: Promise<{ i
       <Link href="/policies" className="muted" style={{ fontSize: 13 }}>
         ← Policies
       </Link>
-      <div className="row" style={{ justifyContent: "space-between" }}>
+      <div className="page-head" style={{ marginTop: 8 }}>
         <div>
+          <p className="kicker">Rulebook</p>
           <h1>
             Policy <span className="mono">{id.slice(0, 8)}</span>
           </h1>
