@@ -9,6 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "typecheck:web": "tsc --noEmit -p apps/web/tsconfig.json",
     "test": "pnpm -r test",
     "build": "pnpm -r build",
     "test:canon": "node --import tsx --test packages/canon/test/*.test.ts",
