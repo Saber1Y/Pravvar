@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { PolicyStoreError, SupabaseLedger } from "./ledger";
 import type {
   Decision,
   Policy,
@@ -10,7 +11,6 @@ import type {
   PurchaseReceipt,
   ScoredProduct,
 } from "@pravvar/shared-types";
-import { PolicyStoreError } from "./ledger";
 
 /**
  * Supabase-backed persistence for policies, proposals, and receipts. Server-side only — it is built
@@ -252,6 +252,18 @@ export function createPolicyStoreFromEnv(): PolicyStore {
     throw new PolicyStoreError("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
   }
   return new PolicyStore({ url, serviceRoleKey });
+}
+
+/** Build the engine's `Ledger` from the same env vars; throws if either is missing. */
+export function createSupabaseLedgerFromEnv(): SupabaseLedger {
+  const url = process.env.SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceRoleKey) {
+    throw new PolicyStoreError("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
+  }
+  return new SupabaseLedger(
+    createClient(url, serviceRoleKey, { auth: { persistSession: false } }),
+  );
 }
 
 // ── row mappers ────────────────────────────────────────────────────────────────

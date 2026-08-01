@@ -10,6 +10,7 @@
 export {
   PolicyStore,
   createPolicyStoreFromEnv,
+  createSupabaseLedgerFromEnv,
   type PolicyStoreConfig,
   type PolicyRecord,
   type MandateRecord,
