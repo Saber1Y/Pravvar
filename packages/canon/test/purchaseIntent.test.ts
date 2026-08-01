@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { Hex } from "viem";
 import { hashPurchaseIntent, PURCHASE_INTENT_ABI_PARAMS, type PurchaseIntentHashInput } from "../src/purchaseIntent";
+
+const b32 = (byte: string): Hex => `0x${byte.repeat(32)}` as Hex;
 
 const BASE: PurchaseIntentHashInput = {
   orgId: "org_design",
@@ -8,9 +11,9 @@ const BASE: PurchaseIntentHashInput = {
   merchantDomain: "bhphotovideo.com",
   productUrl: "https://www.bhphotovideo.com/c/product/1234/dell-u2723qe.html",
   category: "hardware",
-  taskHash: "0x" + "ab".repeat(32),
-  productHash: "0x" + "cd".repeat(32),
-  policyHash: "0x" + "ef".repeat(32),
+  taskHash: b32("ab"),
+  productHash: b32("cd"),
+  policyHash: b32("ef"),
   amountMinor: 37900n,
   maxAmountMinor: 40000n,
   nonce: 1n,
@@ -34,9 +37,9 @@ test("hashPurchaseIntent is order-sensitive per field (each field flips the hash
     ["merchantDomain", { ...BASE, merchantDomain: "amazon.com" }],
     ["productUrl", { ...BASE, productUrl: "https://amazon.com/dp/B0EXAMPLE" }],
     ["category", { ...BASE, category: "software" }],
-    ["taskHash", { ...BASE, taskHash: "0x" + "11".repeat(32) }],
-    ["productHash", { ...BASE, productHash: "0x" + "22".repeat(32) }],
-    ["policyHash", { ...BASE, policyHash: "0x" + "33".repeat(32) }],
+    ["taskHash", { ...BASE, taskHash: b32("11") }],
+    ["productHash", { ...BASE, productHash: b32("22") }],
+    ["policyHash", { ...BASE, policyHash: b32("33") }],
     ["amountMinor", { ...BASE, amountMinor: 37901n }],
     ["maxAmountMinor", { ...BASE, maxAmountMinor: 50000n }],
     ["nonce", { ...BASE, nonce: 2n }],
