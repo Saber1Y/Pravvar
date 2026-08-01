@@ -1,7 +1,5 @@
 :root {
   --bg: #07100e;
-  --bg-glow-1: rgba(13, 148, 136, 0.07);
-  --bg-glow-2: rgba(94, 234, 212, 0.04);
   --panel: #0d1614;
   --panel-2: #12201d;
   --panel-3: #172923;
@@ -40,11 +38,7 @@ body {
 }
 
 body {
-  background:
-    radial-gradient(900px 480px at 15% -10%, var(--bg-glow-1), transparent 60%),
-    radial-gradient(760px 420px at 110% 0%, var(--bg-glow-2), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
 }
 
 a {
@@ -146,7 +140,7 @@ a:hover {
 }
 
 .nav-item.active {
-  background: linear-gradient(90deg, var(--accent-soft), transparent 85%);
+  background: var(--accent-soft);
   color: var(--text);
 }
 
@@ -313,7 +307,7 @@ h2 {
 
 .stat {
   position: relative;
-  background: linear-gradient(180deg, var(--panel), rgba(13, 21, 33, 0.6));
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 18px 18px 16px;
@@ -327,7 +321,7 @@ h2 {
   position: absolute;
   inset: 0 0 auto 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), transparent 70%);
+  background: var(--accent);
   opacity: 0;
   transition: opacity 0.2s ease;
 }
@@ -384,7 +378,7 @@ h2 {
 /* ── Cards ───────────────────────────────────────────────────────────────── */
 
 .card {
-  background: linear-gradient(180deg, var(--panel), rgba(13, 21, 33, 0.55));
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 20px 22px;
@@ -542,7 +536,7 @@ textarea:focus {
 button,
 .btn {
   align-self: flex-start;
-  background: linear-gradient(135deg, var(--accent), #0b6b63);
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: var(--radius-sm);
@@ -676,7 +670,7 @@ pre {
   max-width: 44px;
   margin: 0 auto;
   border-radius: 6px 6px 2px 2px;
-  background: linear-gradient(180deg, var(--accent-strong), rgba(13, 148, 136, 0.35));
+  background: var(--accent-strong);
   transform-origin: bottom;
   animation: grow-bar 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   transition: filter 0.15s ease;
