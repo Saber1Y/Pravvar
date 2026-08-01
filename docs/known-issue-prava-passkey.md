@@ -1,10 +1,19 @@
 # Known issue: Prava sandbox passkey creation fails (blocks the mandate approval)
 
-Status: reproduced again in both Brave and **real Chrome** — not a browser issue.
+Status: isolated to the Visa FIDO / WebAuthn enrollment step — card entry, OTP,
+and pre-selection all pass; only passkey enrollment fails. Effectively
+server-side; awaiting Prava support for the "cards shared via email" data and
+confirmation that the sandbox Visa FIDO path is healthy.
 
-Session used for the Chrome attempt: `ses_01KYYPA7J5PE7NRY95FN98BMYR`.
-Error shown: "Authentication Failed - Authentication couldn't be completed.
-Please try again."
+Latest attempt (card path fully isolated):
+- Session `ses_01KYYQP1CEDRT5PZW5EVQP02XB` created with
+  `card.card_id = card_01KYYJ9EBJW4MHYSWAQXWBPNXD` (the enrolled 7789 test
+  card), `mandate_setup` any-merchant, `integration_type: full_checkout`.
+- Card verification passed: test OTP `456789` accepted.
+- Passkey enrollment still fails: "Authentication Failed - Authentication
+  couldn't be completed."
+
+Earlier session used for the Chrome attempt: `ses_01KYYPA7J5PE7NRY95FN98BMYR`.
 
 ## What we are trying to do
 
@@ -75,6 +84,8 @@ timeout"`) is failing on the sandbox side before/beside the browser ceremony.
 
 ## Session errors captured in the Prava sandbox
 
+- `ses_01KYYQP1CEDRT5PZW5EVQP02XB` — card pre-selected (`card_id`), OTP accepted,
+  passkey enrollment still failed ("Authentication Failed")
 - `ses_01KYYPA7J5PE7NRY95FN98BMYR` — Chrome attempt:
   "Authentication Failed - Authentication couldn't be completed."
 - `ses_01KYYJ9YQM8DKTCZ1BVGW3515D` — `FIDO_START_FAILED`:
