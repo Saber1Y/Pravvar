@@ -84,14 +84,22 @@ export async function createMandateSessionAction(
   const customerEmail = String(formData.get("customerEmail") ?? "").trim();
   const merchantName = String(formData.get("merchantName") ?? "").trim();
   const merchantUrl = String(formData.get("merchantUrl") ?? "").trim();
+  const merchantScope = String(formData.get("merchantScope") ?? "listed").trim() === "any" ? "any" : "listed";
   const approvedAmount = String(formData.get("approvedAmount") ?? "").trim();
   const currency = String(formData.get("currency") ?? "USD").trim() || "USD";
-  if (!customerId || !customerEmail || !merchantName || !merchantUrl || !approvedAmount) {
-    return { ok: false, error: "customerId, customerEmail, merchantName, merchantUrl and approvedAmount are required" };
+  if (!customerId || !customerEmail || !approvedAmount) {
+    return { ok: false, error: "customerId, customerEmail and approvedAmount are required" };
+  }
+  if (merchantScope === "listed" && (!merchantName || !merchantUrl)) {
+    return { ok: false, error: "merchantName and merchantUrl are required for a listed-scope mandate" };
   }
   if (!/^\d+(\.\d{1,2})?$/.test(approvedAmount)) {
     return { ok: false, error: "approvedAmount must be a decimal with up to 2 places" };
   }
+
+  const merchant = merchantScope === "any"
+    ? { name: "Pravvar Agent", url: "https://pravvar.dev", countryCodeIso2: "US" }
+    : { name: merchantName, url: merchantUrl, countryCodeIso2: "US" };
 
   const req: CreateSessionRequest = {
     userId: customerId,
@@ -99,11 +107,11 @@ export async function createMandateSessionAction(
     totalAmount: approvedAmount,
     currency,
     integrationType: "embedding",
-    mandateSetup: { recurringFrequency: "one_time", merchantScope: "listed" },
+    mandateSetup: { recurringFrequency: "one_time", merchantScope },
     purchaseContext: [
       {
-        merchantDetails: { name: merchantName, url: merchantUrl, countryCodeIso2: "US" },
-        productDetails: [{ description: `Mandate for ${merchantName}`, unitPrice: approvedAmount }],
+        merchantDetails: merchant,
+        productDetails: [{ description: `Mandate for ${merchant.name}`, unitPrice: approvedAmount }],
       },
     ],
   };

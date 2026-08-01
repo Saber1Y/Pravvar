@@ -37,14 +37,21 @@ export function MandateFlow(): React.ReactElement {
           <input name="customerEmail" type="email" required placeholder="owner@example.com" />
         </label>
       </div>
+      <label>
+        Merchant scope
+        <select name="merchantScope" defaultValue="listed">
+          <option value="listed">Listed merchant only (recommended)</option>
+          <option value="any">Any merchant (let the agent choose)</option>
+        </select>
+      </label>
       <div className="row" style={{ alignItems: "flex-start" }}>
         <label style={{ flex: 1 }}>
           Merchant name
-          <input name="merchantName" required placeholder="B&H Photo Video" />
+          <input name="merchantName" placeholder="B&H Photo Video" />
         </label>
         <label style={{ flex: 2 }}>
           Merchant URL
-          <input name="merchantUrl" type="url" required placeholder="https://www.bhphotovideo.com" />
+          <input name="merchantUrl" type="url" placeholder="https://www.bhphotovideo.com" />
         </label>
       </div>
       <div className="row" style={{ alignItems: "flex-start" }}>
