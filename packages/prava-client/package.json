@@ -1,0 +1,16 @@
+{
+  "name": "@pravvar/prava-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Prava (sandbox) client for the Pravvar checkout step — mandate setup, charge against an active mandate to mint single-use card credentials, and report the charge outcome. Server-side only (secret key).",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@pravvar/shared-types": "workspace:*"
+  }
+}
