@@ -26,6 +26,8 @@ export function MandateApproval({
   const doneRef = useRef(false);
 
   useEffect(() => {
+    const win = window.open(session.iframeUrl, "_blank", "noopener");
+    if (win) win.opener = null;
     let cancelled = false;
     const poll = async (): Promise<void> => {
       if (doneRef.current) return;
@@ -73,7 +75,13 @@ export function MandateApproval({
       </p>
       {phase === "waiting" && (
         <>
-          <iframe className="prava" src={session.iframeUrl} title="Prava mandate approval" />
+          <p>
+            The Prava approval opened in a new tab. If you don&apos;t see it,{" "}
+            <a href={session.iframeUrl} target="_blank" rel="noopener noreferrer">
+              open it here
+            </a>
+            , then complete the card and passkey steps there.
+          </p>
           <p className="muted">{message}</p>
         </>
       )}

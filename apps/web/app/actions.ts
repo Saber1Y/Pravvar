@@ -106,7 +106,7 @@ export async function createMandateSessionAction(
     userEmail: customerEmail,
     totalAmount: approvedAmount,
     currency,
-    integrationType: "embedding",
+    integrationType: "full_checkout",
     mandateSetup: { recurringFrequency: "one_time", merchantScope },
     purchaseContext: [
       {
