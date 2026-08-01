@@ -7,7 +7,14 @@
  *    projection of the immutable approved-purchase rows.
  *  - `ledgerWindowFromCommitments`: the pure projection, fully unit-tested without a database.
  */
-export { PolicyStore, createPolicyStoreFromEnv, type PolicyStoreConfig, type PolicyRecord } from "./client";
+export {
+  PolicyStore,
+  createPolicyStoreFromEnv,
+  type PolicyStoreConfig,
+  type PolicyRecord,
+  type MandateRecord,
+  type NewMandateRecord,
+} from "./client";
 export {
   SupabaseLedger,
   ledgerWindowFromCommitments,
